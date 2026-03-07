@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Room – GhostTalk</title>
+  <meta name="description" content="Create a private, temporary chat room on GhostTalk. Set a password, choose a timer, and share the room code." />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👻</text></svg>" />
+</head>
+<body>
+  <div class="page-container">
+    <a href="/" class="back-link">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Back
+    </a>
+
+    <!-- Create Form -->
+    <div class="card" id="create-form">
+      <div class="card-header">
+        <h1 class="card-title">Create Room</h1>
+        <p class="card-subtitle">Set up your private space</p>
+      </div>
+
+      <div id="error" class="error-msg"></div>
+
+      <!-- Password Toggle -->
+      <div class="toggle-group">
+        <span class="toggle-label">Set a password</span>
+        <label class="toggle">
+          <input type="checkbox" id="toggle-password" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="form-group" id="password-group" style="display:none;">
+        <label class="form-label" for="room-password">Room Password</label>
+        <input type="password" class="form-input" id="room-password" placeholder="Enter a password" autocomplete="off" />
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Timer Options -->
+      <div class="form-group">
+        <label class="form-label">Message auto-destruct</label>
+        <div class="timer-options">
+          <div class="timer-option">
+            <input type="radio" name="timer" id="timer-leave" value="on-leave" checked />
+            <label for="timer-leave">When both leave</label>
+          </div>
+          <div class="timer-option">
+            <input type="radio" name="timer" id="timer-5m" value="5m" />
+            <label for="timer-5m">5 minutes</label>
+          </div>
+          <div class="timer-option">
+            <input type="radio" name="timer" id="timer-30m" value="30m" />
+            <label for="timer-30m">30 minutes</label>
+          </div>
+          <div class="timer-option">
+            <input type="radio" name="timer" id="timer-1h" value="1h" />
+            <label for="timer-1h">1 hour</label>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="btn-create-room" style="width:100%; margin-top: 8px;">
+        Create Room
+      </button>
+    </div>
+
+    <!-- Share Section (shown after creation) -->
+    <div class="card share-section" id="share-section">
+      <div class="card-header">
+        <h2 class="card-title">Room Created</h2>
+        <p class="card-subtitle">Share the code with your partner</p>
+      </div>
+
+      <div class="room-code-display">
+        <div class="room-code-label">Room Code</div>
+        <div class="room-code-value" id="display-code">------</div>
+      </div>
+
+      <div class="share-actions">
+        <button class="share-btn" id="btn-copy-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+          Copy Join Link
+        </button>
+        <button class="share-btn" id="btn-copy-code">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          Copy Room Code
+        </button>
+      </div>
+
+      <div class="qr-container" id="qr-container">
+        <img id="qr-image" src="" alt="QR Code" />
+        <div class="qr-label">Scan to join</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="waiting-indicator">
+        <p>Waiting for someone to join</p>
+        <div class="waiting-dots" style="margin-top:8px;">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="btn-enter-chat" style="width:100%; margin-top: 16px; display:none;">
+        Enter Chat Room
+      </button>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/utils.js"></script>
+  <script src="/js/create.js"></script>
+</body>
+</html>

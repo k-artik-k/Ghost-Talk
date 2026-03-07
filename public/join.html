@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Join Room – GhostTalk</title>
+  <meta name="description" content="Join a private GhostTalk room with a 6-digit code." />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👻</text></svg>" />
+</head>
+<body>
+  <div class="page-container">
+    <a href="/" class="back-link">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Back
+    </a>
+
+    <div class="card">
+      <div class="card-header">
+        <h1 class="card-title">Join Room</h1>
+        <p class="card-subtitle">Enter the 6-digit room code</p>
+      </div>
+
+      <div id="error" class="error-msg"></div>
+
+      <!-- Code Input -->
+      <div class="code-input-group" id="code-inputs">
+        <input type="text" class="code-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" data-index="0" id="digit-0" />
+        <input type="text" class="code-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" data-index="1" id="digit-1" />
+        <input type="text" class="code-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" data-index="2" id="digit-2" />
+        <input type="text" class="code-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" data-index="3" id="digit-3" />
+        <input type="text" class="code-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" data-index="4" id="digit-4" />
+        <input type="text" class="code-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" data-index="5" id="digit-5" />
+      </div>
+
+      <!-- Password (optional) -->
+      <div class="form-group">
+        <label class="form-label" for="join-password">Password (if required)</label>
+        <input type="password" class="form-input" id="join-password" placeholder="Enter room password" autocomplete="off" />
+      </div>
+
+      <button class="btn btn-primary" id="btn-join-room" style="width:100%; margin-top: 12px;">
+        Join Room
+      </button>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/utils.js"></script>
+  <script src="/js/join.js"></script>
+</body>
+</html>

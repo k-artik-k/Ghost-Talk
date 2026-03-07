@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chat – GhostTalk</title>
+  <meta name="description" content="Private GhostTalk chat room. Messages are temporary and disappear when the session ends." />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👻</text></svg>" />
+</head>
+<body>
+  <!-- Blur Overlay (tab unfocused) -->
+  <div class="blur-overlay" id="blur-overlay">
+    <svg class="blur-overlay-icon" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="1.5" stroke-linecap="round">
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+      <circle cx="12" cy="12" r="3"/>
+      <line x1="1" y1="1" x2="23" y2="23"/>
+    </svg>
+    <span class="blur-overlay-text">Chat hidden — click to return</span>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <div class="chat-container" id="chat-container">
+    <!-- Header -->
+    <div class="chat-header">
+      <div class="chat-header-left">
+        <span class="chat-room-code" id="header-code">------</span>
+        <span class="chat-username" id="header-username">—</span>
+      </div>
+      <div class="chat-header-actions">
+        <button class="btn-chat" id="btn-leave">Leave</button>
+        <button class="btn-chat btn-end" id="btn-end">End Room</button>
+      </div>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="chat-status-bar" id="status-bar">
+      <span class="status-dot waiting" id="status-dot"></span>
+      <span class="status-text" id="status-text">Waiting for partner…</span>
+    </div>
+
+    <!-- Messages -->
+    <div class="chat-messages" id="messages"></div>
+
+    <!-- Typing Indicator -->
+    <div class="typing-indicator" id="typing-indicator">
+      <div class="typing-dots"><span></span><span></span><span></span></div>
+      <span id="typing-text">Someone is typing…</span>
+    </div>
+
+    <!-- Input Area -->
+    <div class="chat-input-area">
+      <textarea class="chat-input" id="chat-input" placeholder="Type a message…" rows="1" maxlength="1000"></textarea>
+      <span class="char-count" id="char-count"></span>
+      <button class="btn-send" id="btn-send" title="Send message">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M22 2L11 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M22 2L15 22L11 13L2 9L22 2Z" fill="currentColor"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/utils.js"></script>
+  <script src="/js/chat.js"></script>
+</body>
+</html>
