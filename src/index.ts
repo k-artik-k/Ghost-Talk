@@ -64,13 +64,15 @@ export default {
       const accept = request.headers.get('Accept') || '';
       if (accept.includes('text/html') && !new URL(request.url).pathname.startsWith('/api/')) {
         try {
-          const errAsset = await env.ASSETS.fetch(new Request(new URL('/500.html', request.url)));
-          return withSecurityHeaders(
-            new Response(errAsset.body, {
-              status: 500,
-              headers: { 'Content-Type': 'text/html; charset=utf-8' },
-            })
-          );
+          const errAsset = await env.ASSETS.fetch(new Request(new URL('/500', request.url)));
+          if (errAsset.status === 200) {
+            return withSecurityHeaders(
+              new Response(errAsset.body, {
+                status: 500,
+                headers: { 'Content-Type': 'text/html; charset=utf-8' },
+              })
+            );
+          }
         } catch {
           // Fallback plain 500
         }
@@ -89,8 +91,8 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
   if (!url.pathname.startsWith('/api/')) {
     const assetRes = await env.ASSETS.fetch(request);
     if (assetRes.status === 404) {
-      const notFoundRes = await env.ASSETS.fetch(new Request(new URL('/404.html', request.url)));
-      if (notFoundRes.ok) {
+      const notFoundRes = await env.ASSETS.fetch(new Request(new URL('/404', request.url)));
+      if (notFoundRes.status === 200) {
         return withSecurityHeaders(
           new Response(notFoundRes.body, {
             status: 404,
