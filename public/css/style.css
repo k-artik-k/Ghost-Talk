@@ -3,8 +3,6 @@
    A private room for two. Nothing stays.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap');
-
 :root {
   --void:         #080808;
   --surface:      #0F0F0F;
@@ -300,7 +298,6 @@ a:hover { color: var(--accent); }
   border: 1px solid var(--border);
   padding: 28px;
   width: 100%;
-  animation: fadeInUp 0.3s ease;
 }
 
 .card-header {
@@ -528,13 +525,12 @@ a:hover { color: var(--accent); }
   background: var(--accent);
 }
 
-/* Share Section */
-.share-section {
+/* Channel Ready Section */
+.channel-ready {
   display: none;
-  animation: fadeInUp 0.3s ease;
 }
 
-.share-section.active {
+.channel-ready.active {
   display: block;
 }
 
@@ -604,14 +600,14 @@ a:hover { color: var(--accent); }
   gap: 8px;
 }
 
-.share-actions {
+.channel-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   margin-bottom: 16px;
 }
 
-.share-btn {
+.channel-btn {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -627,13 +623,13 @@ a:hover { color: var(--accent); }
   transition: var(--transition);
 }
 
-.share-btn:hover {
+.channel-btn:hover {
   border-color: var(--accent-line);
   color: var(--accent);
   background: var(--accent-dim);
 }
 
-.qr-container {
+.matrix-box {
   text-align: center;
   padding: 16px;
   background: var(--input);
@@ -641,7 +637,7 @@ a:hover { color: var(--accent); }
   margin-bottom: 16px;
 }
 
-.qr-container canvas {
+.matrix-box canvas {
   display: block;
   margin: 0 auto;
   max-width: 170px;
@@ -651,13 +647,13 @@ a:hover { color: var(--accent); }
   border: 1px solid var(--border);
 }
 
-.qr-label {
+.matrix-label {
   font-size: 0.7rem;
   color: var(--text-dim);
   margin-top: 8px;
 }
 
-.waiting-indicator {
+.peer-wait {
   text-align: center;
   padding: 10px;
   color: var(--text-dim);
@@ -1307,7 +1303,7 @@ body.privacy-shield .chat-input-area {
   }
   .word-sep { display: none; }
 
-  .share-actions { grid-template-columns: 1fr; }
+  .channel-actions { grid-template-columns: 1fr; }
   .room-code-value { font-size: 1.05rem; }
 
   .chat-container {

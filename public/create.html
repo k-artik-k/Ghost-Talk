@@ -62,16 +62,16 @@
           </div>
         </div>
 
-        <button class="btn btn-primary" id="btn-create-room" style="width:100%; margin-top: 10px;">
+        <button type="button" class="btn btn-primary" id="btn-create-room" style="width:100%; margin-top: 10px;">
           &gt;_ Initialize Room
         </button>
       </div>
 
-      <!-- Step 2: Share & Wait -->
-      <div class="card share-section" id="share-section">
+      <!-- Step 2: Ready & Wait -->
+      <div class="card channel-ready" id="channel-ready">
         <div class="card-header">
           <h2 class="card-title">&gt;_ Room Ready</h2>
-          <p class="card-subtitle">// share code, qr, or 64-char session id</p>
+          <p class="card-subtitle">// pass code, qr, or 64-char session id</p>
         </div>
 
         <div class="room-code-display">
@@ -79,9 +79,9 @@
           <div class="room-code-value" id="display-code">----</div>
         </div>
 
-        <div class="share-actions">
-          <button type="button" class="share-btn" id="btn-copy-code">[copy code]</button>
-          <button type="button" class="share-btn" id="btn-copy-link">[copy join link]</button>
+        <div class="channel-actions">
+          <button type="button" class="channel-btn" id="btn-copy-code">[copy code]</button>
+          <button type="button" class="channel-btn" id="btn-copy-link">[copy join link]</button>
         </div>
 
         <div class="session-box">
@@ -91,23 +91,23 @@
           </div>
           <div class="session-id-display" id="display-session-id">----------------------------------------------------------------</div>
           <div class="session-actions">
-            <button type="button" class="share-btn" id="btn-copy-session" style="flex:1;">[copy session id]</button>
-            <button type="button" class="share-btn" id="btn-rotate-session">[rotate]</button>
+            <button type="button" class="channel-btn" id="btn-copy-session" style="flex:1;">[copy session id]</button>
+            <button type="button" class="channel-btn" id="btn-rotate-session">[rotate]</button>
           </div>
         </div>
 
-        <div class="qr-container" id="qr-container">
+        <div class="matrix-box" id="matrix-box">
           <canvas id="qr-canvas"></canvas>
-          <div class="qr-label">// scan to join (generated locally)</div>
+          <div class="matrix-label">// scan to join (generated locally)</div>
         </div>
 
         <div class="divider"></div>
 
-        <div class="waiting-indicator" id="waiting-indicator">
+        <div class="peer-wait" id="peer-wait">
           <span class="cursor-blink">// waiting for peer</span>
         </div>
 
-        <button class="btn btn-primary" id="btn-enter-chat" style="width:100%; margin-top: 12px;">
+        <button type="button" class="btn btn-primary" id="btn-enter-chat" style="width:100%; margin-top: 12px;">
           &gt;_ Enter Chat Now
         </button>
       </div>

@@ -146,7 +146,7 @@
       sessionStorage.setItem('ghosttalk_timer', data.timer);
       sessionStorage.setItem('ghosttalk_role', 'joiner');
 
-      window.location.href = '/chat.html';
+      window.location.href = '/chat';
     } catch (err) {
       showError(err.message);
       btnJoin.disabled = false;

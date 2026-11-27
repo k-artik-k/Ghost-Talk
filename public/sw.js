@@ -1,13 +1,12 @@
-const CACHE_NAME = 'ghosttalk-v2.3';
+const CACHE_NAME = 'ghosttalk-v2.4';
 const PRECACHE = [
   '/',
-  '/index.html',
-  '/create.html',
-  '/join.html',
-  '/chat.html',
-  '/404.html',
-  '/500.html',
-  '/offline.html',
+  '/create',
+  '/join',
+  '/chat',
+  '/404',
+  '/500',
+  '/offline',
   '/css/style.css',
   '/js/app.js',
   '/js/qr.js',
@@ -29,9 +28,9 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 
@@ -39,31 +38,28 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
   // Never cache API or WebSocket traffic
-  if (url.pathname.startsWith('/api/') || event.request.method !== 'GET') {
+  if (url.pathname.startsWith('/api/') || event.request.method !== 'GET' || url.origin !== self.location.origin) {
     return;
   }
 
-  // Navigation requests: network first, fallback to cached shell or offline page
-  if (event.request.mode === 'navigate') {
-    event.respondWith(
-      fetch(event.request).catch(() =>
-        caches.match(event.request).then((r) => r || caches.match('/offline.html'))
-      )
-    );
-    return;
-  }
-
-  // Static assets: stale-while-revalidate / cache-first
+  // Network-first for all same-origin assets & navigations so browsers never get stuck on stale caches
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).then((res) => {
-        if (res && res.status === 200 && url.origin === self.location.origin) {
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.status === 200) {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
         }
         return res;
-      });
-    })
+      })
+      .catch(() =>
+        caches.match(event.request).then((cached) => {
+          if (cached) return cached;
+          if (event.request.mode === 'navigate') {
+            return caches.match('/offline');
+          }
+          return new Response('', { status: 503 });
+        })
+      )
   );
 });

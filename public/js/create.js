@@ -6,7 +6,7 @@
   const passwordInput = document.getElementById('room-password');
   const btnCreate = document.getElementById('btn-create-room');
   const createForm = document.getElementById('create-form');
-  const shareSection = document.getElementById('share-section');
+  const channelReady = document.getElementById('channel-ready');
   const displayCode = document.getElementById('display-code');
   const displaySessionId = document.getElementById('display-session-id');
   const sessionTtl = document.getElementById('session-ttl');
@@ -15,7 +15,7 @@
   const btnCopySession = document.getElementById('btn-copy-session');
   const btnRotateSession = document.getElementById('btn-rotate-session');
   const qrCanvas = document.getElementById('qr-canvas');
-  const waitingIndicator = document.getElementById('waiting-indicator');
+  const peerWait = document.getElementById('peer-wait');
   const btnEnterChat = document.getElementById('btn-enter-chat');
   const errorDiv = document.getElementById('error');
 
@@ -88,7 +88,7 @@
       const data = await apiPost('/api/rooms', { password, timer });
       roomCode = data.code;
       memberToken = data.memberToken;
-      roomLink = `${location.origin}/join.html?code=${encodeURIComponent(roomCode)}`;
+      roomLink = `${location.origin}/join?code=${encodeURIComponent(roomCode)}`;
 
       const e2eePsk = await deriveRoomPsk(roomCode, rawPassword);
       if (e2eePsk) {
@@ -104,7 +104,7 @@
       sessionStorage.setItem('ghosttalk_role', 'creator');
 
       createForm.style.display = 'none';
-      shareSection.classList.add('active');
+      channelReady.classList.add('active');
       displayCode.textContent = roomCode;
 
       if (typeof window.renderQrToCanvas === 'function') {
@@ -115,14 +115,14 @@
 
       socket = new GhostSocket(roomCode, memberToken);
       socket.on('peer-joined', (msg) => {
-        waitingIndicator.textContent = `// ${msg.peerUsername} joined — ready`;
-        waitingIndicator.style.color = 'var(--accent)';
+        peerWait.textContent = `// ${msg.peerUsername} joined — ready`;
+        peerWait.style.color = 'var(--accent)';
         btnEnterChat.textContent = '>_ Enter Channel Now';
       });
       socket.on('room-joined', (msg) => {
         if (msg.peerConnected) {
-          waitingIndicator.textContent = `// ${msg.peerUsername} is in channel`;
-          waitingIndicator.style.color = 'var(--accent)';
+          peerWait.textContent = `// ${msg.peerUsername} is in channel`;
+          peerWait.style.color = 'var(--accent)';
         }
       });
       socket.connect();
@@ -163,6 +163,6 @@
   btnEnterChat.addEventListener('click', () => {
     if (ttlTimer) clearInterval(ttlTimer);
     if (socket) socket.close();
-    window.location.href = '/chat.html';
+    window.location.href = '/chat';
   });
 })();
