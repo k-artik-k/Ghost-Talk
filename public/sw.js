@@ -1,10 +1,13 @@
-const CACHE_NAME = 'ghosttalk-v2.2';
+const CACHE_NAME = 'ghosttalk-v2.3';
 const PRECACHE = [
   '/',
   '/index.html',
   '/create.html',
   '/join.html',
   '/chat.html',
+  '/404.html',
+  '/500.html',
+  '/offline.html',
   '/css/style.css',
   '/js/app.js',
   '/js/qr.js',
@@ -40,10 +43,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Navigation requests: network first, fallback to cached shell
+  // Navigation requests: network first, fallback to cached shell or offline page
   if (event.request.mode === 'navigate') {
     event.respondWith(
-      fetch(event.request).catch(() => caches.match(event.request).then((r) => r || caches.match('/index.html')))
+      fetch(event.request).catch(() =>
+        caches.match(event.request).then((r) => r || caches.match('/offline.html'))
+      )
     );
     return;
   }

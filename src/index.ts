@@ -58,13 +58,49 @@ function isAllowedOrigin(request: Request): boolean {
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const url = new URL(request.url);
-
-    // Non-API routes -> static assets with security headers
-    if (!url.pathname.startsWith('/api/')) {
-      const assetRes = await env.ASSETS.fetch(request);
-      return withSecurityHeaders(assetRes);
+    try {
+      return await handleRequest(request, env);
+    } catch {
+      const accept = request.headers.get('Accept') || '';
+      if (accept.includes('text/html') && !new URL(request.url).pathname.startsWith('/api/')) {
+        try {
+          const errAsset = await env.ASSETS.fetch(new Request(new URL('/500.html', request.url)));
+          return withSecurityHeaders(
+            new Response(errAsset.body, {
+              status: 500,
+              headers: { 'Content-Type': 'text/html; charset=utf-8' },
+            })
+          );
+        } catch {
+          // Fallback plain 500
+        }
+      }
+      return withSecurityHeaders(
+        Response.json({ error: 'Internal server error' }, { status: 500 })
+      );
     }
+  },
+};
+
+async function handleRequest(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+
+  // Non-API routes -> static assets with security headers (serves 404.html on missing routes)
+  if (!url.pathname.startsWith('/api/')) {
+    const assetRes = await env.ASSETS.fetch(request);
+    if (assetRes.status === 404) {
+      const notFoundRes = await env.ASSETS.fetch(new Request(new URL('/404.html', request.url)));
+      if (notFoundRes.ok) {
+        return withSecurityHeaders(
+          new Response(notFoundRes.body, {
+            status: 404,
+            headers: { 'Content-Type': 'text/html; charset=utf-8' },
+          })
+        );
+      }
+    }
+    return withSecurityHeaders(assetRes);
+  }
 
     // Strict same-origin check on API & WebSocket upgrade requests
     if (!isAllowedOrigin(request)) {
@@ -209,6 +245,5 @@ export default {
       return withSecurityHeaders(Response.json({ error: 'Unknown action' }, { status: 400 }));
     }
 
-    return withSecurityHeaders(Response.json({ error: 'Not found' }, { status: 404 }));
-  },
-};
+  return withSecurityHeaders(Response.json({ error: 'Not found' }, { status: 404 }));
+}

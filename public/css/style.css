@@ -679,6 +679,29 @@ a:hover { color: var(--accent); }
   display: block;
 }
 
+/* Error Pages (404 / 500 / Offline) */
+.error-page-code {
+  font-size: 3rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: -2px;
+  line-height: 1;
+  margin-bottom: 10px;
+  text-shadow: 0 0 16px rgba(0, 255, 157, 0.2);
+}
+
+.error-page-code.fault {
+  color: var(--red);
+  text-shadow: 0 0 16px rgba(255, 59, 59, 0.2);
+}
+
+.error-page-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+
 /* ═══════════════════════════════════════════════════════════════════════════
    CHAT PAGE — GHOST PROTOCOL LOG VIEWER (MINIMAL, NO BUBBLES)
    ═══════════════════════════════════════════════════════════════════════════ */
