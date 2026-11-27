@@ -1,11 +1,6 @@
 // ── Create Room Logic ─────────────────────────────────────────────────────
 
 (function () {
-  const socket = io();
-  let roomCode = null;
-  let roomLink = null;
-
-  // DOM
   const togglePassword = document.getElementById('toggle-password');
   const passwordGroup = document.getElementById('password-group');
   const passwordInput = document.getElementById('room-password');
@@ -13,90 +8,161 @@
   const createForm = document.getElementById('create-form');
   const shareSection = document.getElementById('share-section');
   const displayCode = document.getElementById('display-code');
-  const btnCopyLink = document.getElementById('btn-copy-link');
+  const displaySessionId = document.getElementById('display-session-id');
+  const sessionTtl = document.getElementById('session-ttl');
   const btnCopyCode = document.getElementById('btn-copy-code');
-  const qrImage = document.getElementById('qr-image');
-  const qrContainer = document.getElementById('qr-container');
+  const btnCopyLink = document.getElementById('btn-copy-link');
+  const btnCopySession = document.getElementById('btn-copy-session');
+  const btnRotateSession = document.getElementById('btn-rotate-session');
+  const qrCanvas = document.getElementById('qr-canvas');
+  const waitingIndicator = document.getElementById('waiting-indicator');
   const btnEnterChat = document.getElementById('btn-enter-chat');
   const errorDiv = document.getElementById('error');
 
-  // Toggle password field
+  let roomCode = null;
+  let roomLink = null;
+  let memberToken = null;
+  let sessionId = null;
+  let sessionExpiresAt = 0;
+  let ttlTimer = null;
+  let socket = null;
+
   togglePassword.addEventListener('change', () => {
     passwordGroup.style.display = togglePassword.checked ? 'block' : 'none';
     if (!togglePassword.checked) passwordInput.value = '';
   });
 
-  // Create Room
-  btnCreate.addEventListener('click', () => {
-    const password = togglePassword.checked ? passwordInput.value.trim() : null;
+  function showError(msg) {
+    errorDiv.textContent = msg;
+    errorDiv.classList.add('visible');
+  }
+
+  async function registerSession() {
+    if (!roomCode || !memberToken) return;
+    sessionId = generateHexId(32);
+    const res = await apiPost('/api/session', {
+      action: 'register',
+      sessionId,
+      roomCode,
+      ownerToken: memberToken,
+    });
+    sessionExpiresAt = res.expiresAt;
+    displaySessionId.textContent = sessionId;
+    sessionStorage.setItem('ghosttalk_session_id', sessionId);
+    startTtlCountdown();
+  }
+
+  function startTtlCountdown() {
+    if (ttlTimer) clearInterval(ttlTimer);
+    const tick = async () => {
+      const remainingMs = Math.max(0, sessionExpiresAt - Date.now());
+      const totalSec = Math.ceil(remainingMs / 1000);
+      const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const ss = String(totalSec % 60).padStart(2, '0');
+      sessionTtl.textContent = `${mm}:${ss}`;
+      if (remainingMs <= 0) {
+        clearInterval(ttlTimer);
+        try {
+          await registerSession();
+          showToast('// session id rotated');
+        } catch {
+          sessionTtl.textContent = 'expired';
+        }
+      }
+    };
+    tick();
+    ttlTimer = setInterval(tick, 1000);
+  }
+
+  btnCreate.addEventListener('click', async () => {
+    errorDiv.classList.remove('visible');
+    const rawPassword = togglePassword.checked ? passwordInput.value.trim() : '';
     const timer = document.querySelector('input[name="timer"]:checked').value;
 
     btnCreate.disabled = true;
-    btnCreate.textContent = 'Creating…';
+    btnCreate.textContent = '>_ Initializing...';
 
-    socket.emit('create-room', { password, timer });
-  });
-
-  // Room Created
-  socket.on('room-created', async (data) => {
-    roomCode = data.code;
-    roomLink = data.link;
-
-    // Store in sessionStorage for the chat page
-    sessionStorage.setItem('ghosttalk_room', roomCode);
-    sessionStorage.setItem('ghosttalk_username', data.username);
-    sessionStorage.setItem('ghosttalk_role', 'creator');
-
-    // Show share section
-    createForm.style.display = 'none';
-    shareSection.classList.add('active');
-    displayCode.textContent = roomCode;
-
-    // Fetch QR code
     try {
-      const res = await fetch(`/api/qr/${roomCode}`);
-      const json = await res.json();
-      if (json.qr) {
-        qrImage.src = json.qr;
-        qrContainer.style.display = 'block';
-      }
-    } catch (e) {
-      qrContainer.style.display = 'none';
-    }
-  });
+      // Raw password stays in browser; server gets hashed verifier only
+      const password = await deriveAuthVerifier(rawPassword);
+      const data = await apiPost('/api/rooms', { password, timer });
+      roomCode = data.code;
+      memberToken = data.memberToken;
+      roomLink = `${location.origin}/join.html?code=${encodeURIComponent(roomCode)}`;
 
-  // Copy actions
-  btnCopyLink.addEventListener('click', async () => {
-    if (roomLink) {
-      await copyToClipboard(roomLink);
-      showToast('Join link copied!');
+      const e2eePsk = await deriveRoomPsk(roomCode, rawPassword);
+      if (e2eePsk) {
+        sessionStorage.setItem('ghosttalk_psk', e2eePsk);
+      } else {
+        sessionStorage.removeItem('ghosttalk_psk');
+      }
+
+      sessionStorage.setItem('ghosttalk_room', roomCode);
+      sessionStorage.setItem('ghosttalk_username', data.username);
+      sessionStorage.setItem('ghosttalk_token', memberToken);
+      sessionStorage.setItem('ghosttalk_timer', data.timer);
+      sessionStorage.setItem('ghosttalk_role', 'creator');
+
+      createForm.style.display = 'none';
+      shareSection.classList.add('active');
+      displayCode.textContent = roomCode;
+
+      if (typeof window.renderQrToCanvas === 'function') {
+        window.renderQrToCanvas(qrCanvas, roomLink);
+      }
+
+      await registerSession();
+
+      socket = new GhostSocket(roomCode, memberToken);
+      socket.on('peer-joined', (msg) => {
+        waitingIndicator.textContent = `// ${msg.peerUsername} joined — ready`;
+        waitingIndicator.style.color = 'var(--accent)';
+        btnEnterChat.textContent = '>_ Enter Channel Now';
+      });
+      socket.on('room-joined', (msg) => {
+        if (msg.peerConnected) {
+          waitingIndicator.textContent = `// ${msg.peerUsername} is in channel`;
+          waitingIndicator.style.color = 'var(--accent)';
+        }
+      });
+      socket.connect();
+    } catch (err) {
+      showError(err.message);
+      btnCreate.disabled = false;
+      btnCreate.textContent = '>_ Initialize Room';
     }
   });
 
   btnCopyCode.addEventListener('click', async () => {
-    if (roomCode) {
-      await copyToClipboard(roomCode);
-      showToast('Room code copied!');
+    if (!roomCode) return;
+    await copyToClipboard(roomCode);
+    showToast('// room code copied');
+  });
+
+  btnCopyLink.addEventListener('click', async () => {
+    if (!roomLink) return;
+    await copyToClipboard(roomLink);
+    showToast('// join link copied');
+  });
+
+  btnCopySession.addEventListener('click', async () => {
+    if (!sessionId) return;
+    await copyToClipboard(sessionId);
+    showToast('// session id copied');
+  });
+
+  btnRotateSession.addEventListener('click', async () => {
+    try {
+      await registerSession();
+      showToast('// session id rotated');
+    } catch (err) {
+      showToast(`// ${err.message}`);
     }
   });
 
-  // Peer joined → show enter chat button
-  socket.on('peer-joined', (data) => {
-    btnEnterChat.style.display = 'block';
-    document.querySelector('.waiting-indicator').innerHTML =
-      `<p style="color: var(--text-secondary);">${data.peerUsername} joined the room</p>`;
-  });
-
-  // Enter Chat
   btnEnterChat.addEventListener('click', () => {
+    if (ttlTimer) clearInterval(ttlTimer);
+    if (socket) socket.close();
     window.location.href = '/chat.html';
-  });
-
-  // Error
-  socket.on('error-msg', (data) => {
-    errorDiv.textContent = data.message;
-    errorDiv.classList.add('visible');
-    btnCreate.disabled = false;
-    btnCreate.textContent = 'Create Room';
   });
 })();
